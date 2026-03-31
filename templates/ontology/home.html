@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoIoT Ontology Localhost</title>
+  <link rel="stylesheet" href="/static/ontology/style.css" />
+</head>
+<body>
+  <header class="hero">
+    <h1>GeoIoT Ontology Documentation</h1>
+    <p>Running on localhost. Later, replace localhost with your production domain.</p>
+    <div class="links">
+      <a href="/ontology/terms.json">terms.json</a>
+      <a href="/ontology/ontology.ttl">ontology.ttl</a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <p class="summary">Total terms: <strong>{{ total_terms }}</strong></p>
+
+    <div class="search-row">
+      <label for="term-search">Find a term</label>
+      <input id="term-search" type="search" placeholder="Search label, URI, comment, module" />
+      <p id="results">Showing all terms</p>
+    </div>
+
+    {% for group_name, items in groups.items %}
+      <section class="group" data-group>
+        <h2>{{ group_name }}</h2>
+        <div class="grid">
+          {% for term in items %}
+            <article class="card" data-term>
+              <p class="badge">{{ term.module }}</p>
+              <h3><a href="/ontology/{{ term.slug }}/">{{ term.label }}</a></h3>
+              <p class="comment">{{ term.comment|default:"No description available." }}</p>
+              <p class="uri">{{ term.uri }}</p>
+            </article>
+          {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+  </main>
+
+  <script>
+    (function () {
+      const input = document.getElementById("term-search");
+      const cards = Array.from(document.querySelectorAll("[data-term]"));
+      const groups = Array.from(document.querySelectorAll("[data-group]"));
+      const results = document.getElementById("results");
+
+      input.addEventListener("input", function () {
+        const q = input.value.trim().toLowerCase();
+        let visible = 0;
+
+        cards.forEach((card) => {
+          const text = card.textContent.toLowerCase();
+          const show = !q || text.includes(q);
+          card.style.display = show ? "" : "none";
+          if (show) visible += 1;
+        });
+
+        groups.forEach((group) => {
+          const anyVisible = group.querySelector("[data-term]:not([style*='display: none'])");
+          group.style.display = anyVisible ? "" : "none";
+        });
+
+        results.textContent = q ? `Showing ${visible} matching terms` : "Showing all terms";
+      });
+    })();
+  </script>
+</body>
+</html>

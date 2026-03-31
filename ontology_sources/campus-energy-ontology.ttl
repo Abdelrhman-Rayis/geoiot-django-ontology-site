@@ -1,0 +1,898 @@
+@prefix rdf:    <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:   <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix sosa:   <http://www.w3.org/ns/sosa/> .
+@prefix ssn:    <http://www.w3.org/ns/ssn/> .
+@prefix geo:    <http://www.opengis.net/ont/geosparql#> .
+@prefix schema: <https://schema.org/> .
+@prefix qudt:   <http://qudt.org/schema/qudt/> .
+@prefix unit:   <http://qudt.org/vocab/unit/> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:<http://purl.org/dc/terms/> .
+@prefix geoiot: <http://www.geoiot.org/ontology#> .
+@prefix ce:     <http://www.geoiot.org/ontology/campus-energy#> .
+@prefix dqv:    <http://www.w3.org/ns/dqv#> .
+@prefix prov:   <http://www.w3.org/ns/prov#> .
+@prefix oa:     <http://www.w3.org/ns/oa#> .
+
+# ════════════════════════════════════════════════════════════════════════════
+# Ontology Declaration
+# ════════════════════════════════════════════════════════════════════════════
+
+ce: a owl:Ontology ;
+    dcterms:title       "Smart Campus Energy Knowledge Graph Ontology" ;
+    dcterms:description "GeoIoT-aligned ontology for the Smart Campus renewable energy microgrid (DEOPS + Solcast, 2023). Core backbone uses the GeoIoT ontology from the MicroMaps paper (geoiot: prefix); campus-specific extensions use the ce: prefix. Also aligned with SOSA/SSN, GeoSPARQL, QUDT, and Schema.org." ;
+    dcterms:creator     "Abdelrhman Rayis" ;
+    dcterms:created     "2023-01-01"^^xsd:date ;
+    owl:imports         <http://www.geoiot.org/ontology#> ;
+    owl:versionInfo     "3.0 — GeoIoT backbone (geoiot:) + campus extensions (ce:)" .
+
+geoiot: a owl:Ontology ;
+    dcterms:title   "GeoIoT Ontology" ;
+    dcterms:description "Core GeoIoT ontology from the MicroMaps paper. Defines the Site→Asset→Device→Feed→Series→Measurement hierarchy for geographic IoT deployments." ;
+    dcterms:creator "Abdelrhman Rayis" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 1: SITE
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:Site a owl:Class ;
+    rdfs:subClassOf geo:Feature ;
+    rdfs:subClassOf schema:Place ;
+    rdfs:label   "Site" ;
+    rdfs:comment "A geographically defined administrative unit that hierarchically organises an IoT infrastructure. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 2: ASSET
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:Asset a owl:Class ;
+    rdfs:subClassOf sosa:FeatureOfInterest ;
+    rdfs:label   "Asset" ;
+    rdfs:comment "A physical or virtual entity within a Site. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+geoiot:PhysicalAsset a owl:Class ;
+    rdfs:subClassOf geoiot:Asset ;
+    rdfs:label   "Physical Asset" ;
+    rdfs:comment "A tangible infrastructure component (e.g. wind turbine, solar array, battery). GeoIoT sub-type from MicroMaps." .
+
+geoiot:VirtualAsset a owl:Class ;
+    rdfs:subClassOf geoiot:Asset ;
+    rdfs:label   "Virtual Asset" ;
+    rdfs:comment "A virtual entity capturing properties of a physical counterpart or remote data source via real-time synchronisation. GeoIoT sub-type from MicroMaps." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 3: DEVICE
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:IoTDevice a owl:Class ;
+    rdfs:subClassOf sosa:Sensor ;
+    rdfs:label   "Device" ;
+    rdfs:comment "A hardware or virtual component that collects, processes, and transmits data. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 4: FEED
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:Feed a owl:Class ;
+    rdfs:label   "Feed" ;
+    rdfs:comment "The named data stream produced by a Device. Follows the GeoIoT Timestamp-Value-Quality structure. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 5: SERIES
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:Series a owl:Class ;
+    rdfs:label   "Series" ;
+    rdfs:comment "Aggregated and processed data derived from a Feed. Contains Measurement individuals. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — TIER 6: MEASUREMENT
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:Measurement a owl:Class ;
+    rdfs:subClassOf sosa:Observation ;
+    rdfs:label   "Measurement" ;
+    rdfs:comment "A quantifiable observation belonging to a Series. Aligned with GeoIoT Measurement and sosa:Observation. Core GeoIoT concept from MicroMaps (Fig. 1)." .
+
+ce:InstantaneousMeasurement a owl:Class ;
+    rdfs:subClassOf ce:Measurement ;
+    rdfs:label   "Instantaneous Measurement" ;
+    rdfs:comment "A single point-in-time value. GeoIoT sub-type from MicroMaps." .
+
+ce:AggregatedMeasurement a owl:Class ;
+    rdfs:subClassOf ce:Measurement ;
+    rdfs:label   "Aggregated Measurement" ;
+    rdfs:comment "A value computed over a time window (min/max/avg). GeoIoT sub-type from MicroMaps." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# GeoIoT CORE — OBJECT PROPERTIES (backbone hierarchy)
+# ════════════════════════════════════════════════════════════════════════════
+
+geoiot:contains a owl:ObjectProperty ;
+    rdfs:domain geoiot:Site ;
+    rdfs:range  geoiot:Site ;
+    rdfs:label  "has site" ;
+    rdfs:comment "Sub-site nesting (e.g. campus → zone). From MicroMaps: SiteA:Site hasSite SiteB:Site." .
+
+geoiot:hasAsset a owl:ObjectProperty ;
+    rdfs:domain geoiot:Site ;
+    rdfs:range  geoiot:Asset ;
+    rdfs:label  "has asset" ;
+    rdfs:comment "Links a Site to its Assets. From MicroMaps SPARQL Fig. 1B: geo:hasAsset." .
+
+geoiot:isLocatedIn a owl:ObjectProperty ;
+    rdfs:domain geoiot:Asset ;
+    rdfs:range  geoiot:Site ;
+    rdfs:label  "is located in" ;
+    rdfs:comment "Inverse of geoiot:hasAsset. From MicroMaps: isLocatedIn." .
+
+geoiot:hasDevice a owl:ObjectProperty ;
+    rdfs:domain geoiot:Asset ;
+    rdfs:range  geoiot:IoTDevice ;
+    rdfs:label  "has device" ;
+    rdfs:comment "Links an Asset to its Devices. From MicroMaps SPARQL Fig. 1B: geo:hasDevice." .
+
+geoiot:hasStream a owl:ObjectProperty ;
+    rdfs:domain geoiot:IoTDevice ;
+    rdfs:range  geoiot:Feed ;
+    rdfs:label  "has feed" ;
+    rdfs:comment "Links a Device to its Feeds. From MicroMaps SPARQL Fig. 1B: geo:hasFeed." .
+
+geoiot:hasTrend a owl:ObjectProperty ;
+    rdfs:domain geoiot:Feed ;
+    rdfs:range  geoiot:Series ;
+    rdfs:label  "has series" ;
+    rdfs:comment "Links a Feed to its derived Series." .
+
+ce:hasMeasurement a owl:ObjectProperty ;
+    rdfs:domain geoiot:Series ;
+    rdfs:range  ce:Measurement ;
+    rdfs:label  "has measurement" ;
+    rdfs:comment "Links a Series to individual Measurement observations." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# CAMPUS-ENERGY EXTENSIONS — Asset sub-classes  (ce: extends geoiot:)
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:Campus a owl:Class ;
+    rdfs:subClassOf geoiot:Site ;
+    rdfs:label   "Campus" ;
+    rdfs:comment "A university campus as a top-level GeoIoT Site." .
+
+ce:EnergyGenerationAsset a owl:Class ;
+    rdfs:subClassOf geoiot:PhysicalAsset ;
+    rdfs:label "Energy Generation Asset" .
+
+ce:WindTurbine a owl:Class ;
+    rdfs:subClassOf ce:EnergyGenerationAsset ;
+    rdfs:label "Wind Turbine" .
+
+ce:SolarArray a owl:Class ;
+    rdfs:subClassOf ce:EnergyGenerationAsset ;
+    rdfs:label "Solar PV Array" .
+
+ce:BatteryStorage a owl:Class ;
+    rdfs:subClassOf geoiot:PhysicalAsset ;
+    rdfs:label "Battery Storage" .
+
+ce:GridSubstation a owl:Class ;
+    rdfs:subClassOf geoiot:PhysicalAsset ;
+    rdfs:label   "Grid Substation (PCC)" ;
+    rdfs:comment "Point of Common Coupling between the campus microgrid and the national grid." .
+
+ce:WeatherService a owl:Class ;
+    rdfs:subClassOf geoiot:VirtualAsset ;
+    rdfs:label   "Virtual Weather Service" ;
+    rdfs:comment "A virtual asset representing a remote weather data provider (e.g. Solcast API)." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# CAMPUS-ENERGY EXTENSIONS — Device sub-classes
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:PowerMeter a owl:Class ;
+    rdfs:subClassOf geoiot:IoTDevice ;
+    rdfs:label "Power Meter" .
+
+ce:BatteryMonitor a owl:Class ;
+    rdfs:subClassOf geoiot:IoTDevice ;
+    rdfs:label "Battery Monitor" .
+
+ce:VirtualWeatherSensor a owl:Class ;
+    rdfs:subClassOf geoiot:IoTDevice ;
+    rdfs:label   "Virtual Weather Sensor" ;
+    rdfs:comment "A virtual sensor corresponding to one observable weather/irradiance variable from a remote API." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# CAMPUS-ENERGY EXTENSIONS — Feed sub-classes
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:EnergyFeed a owl:Class ;
+    rdfs:subClassOf geoiot:Feed ;
+    rdfs:label "Energy Feed" .
+
+ce:WeatherFeed a owl:Class ;
+    rdfs:subClassOf geoiot:Feed ;
+    rdfs:label "Weather Feed" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# CAMPUS-ENERGY EXTENSIONS — Series sub-classes
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:EnergySeries a owl:Class ;
+    rdfs:subClassOf geoiot:Series ;
+    rdfs:label "Energy Series" .
+
+ce:WeatherSeries a owl:Class ;
+    rdfs:subClassOf geoiot:Series ;
+    rdfs:label "Weather Series" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# CAMPUS-ENERGY EXTENSIONS — Measurement sub-classes
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:PowerMeasurement a owl:Class ;
+    rdfs:subClassOf ce:AggregatedMeasurement ;
+    rdfs:label "Power Measurement (kW)" .
+
+ce:StorageMeasurement a owl:Class ;
+    rdfs:subClassOf ce:AggregatedMeasurement ;
+    rdfs:label "Storage State-of-Charge Measurement (%)" .
+
+ce:WeatherMeasurement a owl:Class ;
+    rdfs:subClassOf ce:InstantaneousMeasurement ;
+    rdfs:label "Weather / Irradiance Measurement" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# TIER 7 — SMART CITY DERIVED METRICS  (campus-specific, ce:)
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:DerivedMetric a owl:Class ;
+    rdfs:label   "Derived Smart City Metric" ;
+    rdfs:comment "A computed sustainability or energy-efficiency KPI for smart city decision-making." .
+
+ce:RenewableFraction a owl:Class ;
+    rdfs:subClassOf ce:DerivedMetric ;
+    rdfs:label   "Renewable Energy Fraction" ;
+    rdfs:comment "(Wind + PV generation) / Total consumption. Dimensionless ratio [0–1+]." .
+
+ce:SelfSufficiencyRatio a owl:Class ;
+    rdfs:subClassOf ce:DerivedMetric ;
+    rdfs:label   "Self-Sufficiency Ratio" ;
+    rdfs:comment "min(local generation, consumption) / consumption. Fraction of energy demand met locally [0–1]." .
+
+ce:EnergyBalance a owl:Class ;
+    rdfs:subClassOf ce:DerivedMetric ;
+    rdfs:label   "Energy Balance" ;
+    rdfs:comment "Total generation minus total consumption (kWh). Positive = net export; negative = net import." .
+
+ce:CapacityFactor a owl:Class ;
+    rdfs:subClassOf ce:DerivedMetric ;
+    rdfs:label   "Capacity Factor" ;
+    rdfs:comment "Actual output / (nameplate capacity × hours). Dimensionless ratio [0–1]." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Campus-specific (ce:)
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:hasDerivedMetric a owl:ObjectProperty ;
+    rdfs:domain [ owl:unionOf (geoiot:Site geoiot:Asset) ] ;
+    rdfs:range  ce:DerivedMetric ;
+    rdfs:label  "has derived metric" .
+
+ce:derivedFrom a owl:ObjectProperty ;
+    rdfs:domain ce:DerivedMetric ;
+    rdfs:range  geoiot:Series ;
+    rdfs:label  "derived from" .
+
+ce:correlatedWith a owl:ObjectProperty, owl:SymmetricProperty ;
+    rdfs:domain ce:Measurement ;
+    rdfs:range  ce:Measurement ;
+    rdfs:label  "correlated with" ;
+    rdfs:comment "Links a power measurement to its contemporaneous weather measurement at the same 5-minute timestamp." .
+
+# ════════════════════════════════════════════════════════════════════════════
+# DATATYPE PROPERTIES — Measurement values
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:value a owl:DatatypeProperty ;
+    rdfs:domain ce:InstantaneousMeasurement ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "value" .
+
+ce:minValue a owl:DatatypeProperty ;
+    rdfs:domain ce:AggregatedMeasurement ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "minimum value" .
+
+ce:maxValue a owl:DatatypeProperty ;
+    rdfs:domain ce:AggregatedMeasurement ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "maximum value" .
+
+ce:averageValue a owl:DatatypeProperty ;
+    rdfs:domain ce:AggregatedMeasurement ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "average value" .
+
+ce:windowDuration a owl:DatatypeProperty ;
+    rdfs:domain ce:AggregatedMeasurement ;
+    rdfs:range  xsd:duration ;
+    rdfs:label  "aggregation window duration" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# DATATYPE PROPERTIES — Derived Metrics
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:metricValue a owl:DatatypeProperty ;
+    rdfs:domain ce:DerivedMetric ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "metric value" .
+
+ce:windowStart a owl:DatatypeProperty ;
+    rdfs:domain ce:DerivedMetric ;
+    rdfs:range  xsd:dateTime ;
+    rdfs:label  "window start" .
+
+ce:windowEnd a owl:DatatypeProperty ;
+    rdfs:domain ce:DerivedMetric ;
+    rdfs:range  xsd:dateTime ;
+    rdfs:label  "window end" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# DATATYPE PROPERTIES — Asset metadata
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:ratedCapacityKW a owl:DatatypeProperty ;
+    rdfs:domain ce:EnergyGenerationAsset ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "rated capacity (kW)" .
+
+ce:sourceSystem a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf (geoiot:IoTDevice geoiot:Feed geoiot:Series) ] ;
+    rdfs:range  xsd:string ;
+    rdfs:label  "source system" .
+
+ce:temporalResolution a owl:DatatypeProperty ;
+    rdfs:domain [ owl:unionOf (geoiot:Feed geoiot:Series) ] ;
+    rdfs:range  xsd:duration ;
+    rdfs:label  "temporal resolution" .
+
+ce:feedLabel a owl:DatatypeProperty ;
+    rdfs:domain geoiot:Feed ;
+    rdfs:range  xsd:string ;
+    rdfs:label  "feed label (source column name)" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# OBSERVABLE PROPERTIES  (SSN + SOSA)
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:ObsProp_ElectricPower a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Electric Power" ;
+    qudt:unit unit:KiloW .
+
+ce:ObsProp_TotalGeneration a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Total Campus Generation" ;
+    qudt:unit unit:KiloW .
+
+ce:ObsProp_TotalConsumption a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Total Campus Consumption" ;
+    qudt:unit unit:KiloW .
+
+ce:ObsProp_StateOfCharge a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Battery State of Charge" ;
+    qudt:unit unit:PERCENT .
+
+ce:ObsProp_AirTemp a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Air Temperature" ;
+    qudt:unit unit:DEG_C .
+
+ce:ObsProp_CloudOpacity a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Cloud Opacity" ;
+    qudt:unit unit:PERCENT .
+
+ce:ObsProp_GHI a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Global Horizontal Irradiance" ;
+    qudt:unit unit:W-PER-M2 .
+
+ce:ObsProp_GTI a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Global Tilted Irradiance (35°, south-facing)" ;
+    qudt:unit unit:W-PER-M2 .
+
+ce:ObsProp_PrecipitationRate a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Precipitation Rate" ;
+    qudt:unit unit:MilliM-PER-HR .
+
+ce:ObsProp_RelativeHumidity a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Relative Humidity" ;
+    qudt:unit unit:PERCENT .
+
+ce:ObsProp_SurfacePressure a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Surface Pressure" ;
+    qudt:unit unit:HectoPA .
+
+ce:ObsProp_SnowDepth a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Snow Depth" ;
+    qudt:unit unit:CentiM .
+
+ce:ObsProp_WindSpeed a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Wind Speed" ;
+    qudt:unit unit:M-PER-SEC .
+
+ce:ObsProp_WindDirection a ssn:Property, sosa:ObservableProperty ;
+    skos:prefLabel "Wind Direction" ;
+    qudt:unit unit:DEG .
+
+# ════════════════════════════════════════════════════════════════════════════
+# ABox — SITE INSTANCES
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:SmartCampus a ce:Campus ;
+    schema:name      "Smart Campus" ;
+    schema:latitude  "52.999"^^xsd:double ;
+    schema:longitude "-2.275"^^xsd:double ;
+    geo:hasGeometry  ce:SmartCampusGeometry ;
+    geoiot:hasAsset  ce:WindTurbine1 ;
+    geoiot:hasAsset  ce:SolarArray1 ;
+    geoiot:hasAsset  ce:BatteryStorage1 ;
+    geoiot:hasAsset  ce:SubstationSS13 ;
+    geoiot:hasAsset  ce:SolcastWeatherService .
+
+ce:SmartCampusGeometry a geo:Geometry ;
+    geo:asWKT "POINT(-2.275 52.999)"^^geo:wktLiteral .
+
+# ════════════════════════════════════════════════════════════════════════════
+# ABox — PHYSICAL ASSET INSTANCES
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:WindTurbine1 a ce:WindTurbine ;
+    schema:name        "Smart Campus Wind Turbine" ;
+    ce:ratedCapacityKW "900.0"^^xsd:double ;
+    geoiot:isLocatedIn ce:SmartCampus ;
+    geoiot:hasDevice   ce:WindTurbinePowerMeter .
+
+ce:SolarArray1 a ce:SolarArray ;
+    schema:name        "Smart Campus Solar PV Array" ;
+    ce:ratedCapacityKW "50.0"^^xsd:double ;
+    geoiot:isLocatedIn ce:SmartCampus ;
+    geoiot:hasDevice   ce:SolarArrayPowerMeter .
+
+ce:BatteryStorage1 a ce:BatteryStorage ;
+    schema:name        "Smart Campus Battery Storage System" ;
+    geoiot:isLocatedIn ce:SmartCampus ;
+    geoiot:hasDevice   ce:BatteryMonitorDevice .
+
+ce:SubstationSS13 a ce:GridSubstation ;
+    schema:name        "Substation SS-13 — PCC1 (Grid Connection)" ;
+    rdfs:comment       "Metered point of common coupling; positive flow = import from grid, negative = export." ;
+    geoiot:isLocatedIn ce:SmartCampus ;
+    geoiot:hasDevice   ce:SS13PowerMeter .
+
+# ════════════════════════════════════════════════════════════════════════════
+# ABox — VIRTUAL ASSET INSTANCE
+# ════════════════════════════════════════════════════════════════════════════
+
+ce:SolcastWeatherService a ce:WeatherService ;
+    schema:name        "Solcast Virtual Weather Station" ;
+    rdfs:comment       "Virtual asset: 5-minute solar irradiance and weather data from Solcast API." ;
+    geoiot:isLocatedIn ce:SmartCampus ;
+    geoiot:hasDevice   ce:Sensor_AirTemp ;
+    geoiot:hasDevice   ce:Sensor_CloudOpacity ;
+    geoiot:hasDevice   ce:Sensor_GHI ;
+    geoiot:hasDevice   ce:Sensor_GTI ;
+    geoiot:hasDevice   ce:Sensor_Precip ;
+    geoiot:hasDevice   ce:Sensor_RelHumidity ;
+    geoiot:hasDevice   ce:Sensor_SurfacePressure ;
+    geoiot:hasDevice   ce:Sensor_SnowDepth ;
+    geoiot:hasDevice   ce:Sensor_WindSpeed10m ;
+    geoiot:hasDevice   ce:Sensor_WindSpeed100m ;
+    geoiot:hasDevice   ce:Sensor_WindDir10m ;
+    geoiot:hasDevice   ce:Sensor_WindDir100m .
+
+# ════════════════════════════════════════════════════════════════════════════
+# ABox — DEVICE INSTANCES
+# ════════════════════════════════════════════════════════════════════════════
+
+# DEOPS meters
+ce:WindTurbinePowerMeter a ce:PowerMeter ;
+    schema:name     "Wind Turbine Power Meter (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_WT_Power .
+
+ce:SolarArrayPowerMeter a ce:PowerMeter ;
+    schema:name     "Solar PV Power Meter (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_PV_Power .
+
+ce:SS13PowerMeter a ce:PowerMeter ;
+    schema:name     "SS-13 Grid Exchange Meter (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_SS13_Power .
+
+ce:CampusGenMeter a ce:PowerMeter ;
+    schema:name     "Campus Total Generation Meter (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_Total_Gen .
+
+ce:CampusConMeter a ce:PowerMeter ;
+    schema:name     "Campus Total Consumption Meter (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_Total_Con .
+
+ce:BatteryMonitorDevice a ce:BatteryMonitor ;
+    schema:name     "Battery State-of-Charge Monitor (DEOPS)" ;
+    ce:sourceSystem "DEOPS" ;
+    geoiot:hasStream  ce:Feed_Battery_SoC .
+
+# Solcast virtual sensors — one per observable variable
+ce:Sensor_AirTemp a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Air Temperature Sensor" ;
+    sosa:observes   ce:ObsProp_AirTemp ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_AirTemp .
+
+ce:Sensor_CloudOpacity a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Cloud Opacity Sensor" ;
+    sosa:observes   ce:ObsProp_CloudOpacity ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_CloudOpacity .
+
+ce:Sensor_GHI a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast GHI Sensor" ;
+    sosa:observes   ce:ObsProp_GHI ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_GHI .
+
+ce:Sensor_GTI a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast GTI Sensor" ;
+    sosa:observes   ce:ObsProp_GTI ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_GTI .
+
+ce:Sensor_Precip a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Precipitation Sensor" ;
+    sosa:observes   ce:ObsProp_PrecipitationRate ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_Precip .
+
+ce:Sensor_RelHumidity a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Relative Humidity Sensor" ;
+    sosa:observes   ce:ObsProp_RelativeHumidity ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_RelHumidity .
+
+ce:Sensor_SurfacePressure a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Surface Pressure Sensor" ;
+    sosa:observes   ce:ObsProp_SurfacePressure ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_SurfacePressure .
+
+ce:Sensor_SnowDepth a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Snow Depth Sensor" ;
+    sosa:observes   ce:ObsProp_SnowDepth ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_SnowDepth .
+
+ce:Sensor_WindSpeed10m a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Wind Speed Sensor (10 m)" ;
+    sosa:observes   ce:ObsProp_WindSpeed ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_WindSpeed10m .
+
+ce:Sensor_WindSpeed100m a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Wind Speed Sensor (100 m)" ;
+    sosa:observes   ce:ObsProp_WindSpeed ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_WindSpeed100m .
+
+ce:Sensor_WindDir10m a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Wind Direction Sensor (10 m)" ;
+    sosa:observes   ce:ObsProp_WindDirection ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_WindDir10m .
+
+ce:Sensor_WindDir100m a ce:VirtualWeatherSensor ;
+    schema:name     "Solcast Wind Direction Sensor (100 m)" ;
+    sosa:observes   ce:ObsProp_WindDirection ;
+    ce:sourceSystem "Solcast" ;
+    geoiot:hasStream  ce:Feed_WindDir100m .
+
+# ════════════════════════════════════════════════════════════════════════════
+# ABox — FEED + SERIES INSTANCES  (18 pairs: 6 DEOPS + 12 Solcast)
+# ════════════════════════════════════════════════════════════════════════════
+
+# ── DEOPS feeds ──────────────────────────────────────────────────────────
+
+ce:Feed_WT_Power a ce:EnergyFeed ;
+    ce:feedLabel          "power-gen-wt" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_WT_Power .
+
+ce:Series_WT_Power a ce:EnergySeries ;
+    schema:name           "Wind Turbine Power Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:KiloW ;
+    ce:derivedFrom        ce:Feed_WT_Power .
+
+ce:Feed_PV_Power a ce:EnergyFeed ;
+    ce:feedLabel          "power-gen-pv" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_PV_Power .
+
+ce:Series_PV_Power a ce:EnergySeries ;
+    schema:name           "Solar PV Power Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:KiloW ;
+    ce:derivedFrom        ce:Feed_PV_Power .
+
+ce:Feed_Total_Gen a ce:EnergyFeed ;
+    ce:feedLabel          "power-gen" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_Total_Gen .
+
+ce:Series_Total_Gen a ce:EnergySeries ;
+    schema:name           "Total Campus Generation Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:KiloW ;
+    ce:derivedFrom        ce:Feed_Total_Gen .
+
+ce:Feed_Total_Con a ce:EnergyFeed ;
+    ce:feedLabel          "power-con" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_Total_Con .
+
+ce:Series_Total_Con a ce:EnergySeries ;
+    schema:name           "Total Campus Consumption Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:KiloW ;
+    ce:derivedFrom        ce:Feed_Total_Con .
+
+ce:Feed_SS13_Power a ce:EnergyFeed ;
+    ce:feedLabel          "power-ss13" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_SS13_Power .
+
+ce:Series_SS13_Power a ce:EnergySeries ;
+    schema:name           "Substation SS-13 Grid Exchange Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:KiloW ;
+    ce:derivedFrom        ce:Feed_SS13_Power .
+
+ce:Feed_Battery_SoC a ce:EnergyFeed ;
+    ce:feedLabel          "storage-charge" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    ce:sourceSystem       "DEOPS" ;
+    geoiot:hasTrend      ce:Series_Battery_SoC .
+
+ce:Series_Battery_SoC a ce:EnergySeries ;
+    schema:name           "Battery State-of-Charge Series" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    qudt:unit             unit:PERCENT ;
+    ce:derivedFrom        ce:Feed_Battery_SoC .
+
+# ── Solcast feeds ─────────────────────────────────────────────────────────
+
+ce:Feed_AirTemp a ce:WeatherFeed ;
+    ce:feedLabel "air_temp" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_AirTemp .
+ce:Series_AirTemp a ce:WeatherSeries ;
+    schema:name "Air Temperature Series" ; qudt:unit unit:DEG_C .
+
+ce:Feed_CloudOpacity a ce:WeatherFeed ;
+    ce:feedLabel "cloud_opacity" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_CloudOpacity .
+ce:Series_CloudOpacity a ce:WeatherSeries ;
+    schema:name "Cloud Opacity Series" ; qudt:unit unit:PERCENT .
+
+ce:Feed_GHI a ce:WeatherFeed ;
+    ce:feedLabel "ghi" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_GHI .
+ce:Series_GHI a ce:WeatherSeries ;
+    schema:name "Global Horizontal Irradiance Series" ; qudt:unit unit:W-PER-M2 .
+
+ce:Feed_GTI a ce:WeatherFeed ;
+    ce:feedLabel "gti" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_GTI .
+ce:Series_GTI a ce:WeatherSeries ;
+    schema:name "Global Tilted Irradiance Series (35°, south)" ; qudt:unit unit:W-PER-M2 .
+
+ce:Feed_Precip a ce:WeatherFeed ;
+    ce:feedLabel "precipitation_rate" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_Precip .
+ce:Series_Precip a ce:WeatherSeries ;
+    schema:name "Precipitation Rate Series" ; qudt:unit unit:MilliM-PER-HR .
+
+ce:Feed_RelHumidity a ce:WeatherFeed ;
+    ce:feedLabel "relative_humidity" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_RelHumidity .
+ce:Series_RelHumidity a ce:WeatherSeries ;
+    schema:name "Relative Humidity Series" ; qudt:unit unit:PERCENT .
+
+ce:Feed_SurfacePressure a ce:WeatherFeed ;
+    ce:feedLabel "surface_pressure" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_SurfacePressure .
+ce:Series_SurfacePressure a ce:WeatherSeries ;
+    schema:name "Surface Pressure Series" ; qudt:unit unit:HectoPA .
+
+ce:Feed_SnowDepth a ce:WeatherFeed ;
+    ce:feedLabel "snow_depth" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_SnowDepth .
+ce:Series_SnowDepth a ce:WeatherSeries ;
+    schema:name "Snow Depth Series" ; qudt:unit unit:CentiM .
+
+ce:Feed_WindSpeed10m a ce:WeatherFeed ;
+    ce:feedLabel "wind_speed_10m" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_WindSpeed10m .
+ce:Series_WindSpeed10m a ce:WeatherSeries ;
+    schema:name "Wind Speed Series (10 m)" ; qudt:unit unit:M-PER-SEC .
+
+ce:Feed_WindSpeed100m a ce:WeatherFeed ;
+    ce:feedLabel "wind_speed_100m" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_WindSpeed100m .
+ce:Series_WindSpeed100m a ce:WeatherSeries ;
+    schema:name "Wind Speed Series (100 m)" ; qudt:unit unit:M-PER-SEC .
+
+ce:Feed_WindDir10m a ce:WeatherFeed ;
+    ce:feedLabel "wind_direction_10m" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_WindDir10m .
+ce:Series_WindDir10m a ce:WeatherSeries ;
+    schema:name "Wind Direction Series (10 m)" ; qudt:unit unit:DEG .
+
+ce:Feed_WindDir100m a ce:WeatherFeed ;
+    ce:feedLabel "wind_direction_100m" ; ce:sourceSystem "Solcast" ;
+    ce:temporalResolution "PT5M"^^xsd:duration ;
+    geoiot:hasTrend ce:Series_WindDir100m .
+ce:Series_WindDir100m a ce:WeatherSeries ;
+    schema:name "Wind Direction Series (100 m)" ; qudt:unit unit:DEG .
+
+# ════════════════════════════════════════════════════════════════════════════
+# W3C DATA QUALITY VOCABULARY (DQV) — Novel Contribution
+# Applies DQV at individual Measurement level (not just dataset level).
+# Three quality dimensions capture completeness, physical validity, and
+# cross-domain sensor agreement (physical IoT vs virtual/satellite).
+# ════════════════════════════════════════════════════════════════════════════
+
+# ── Quality Dimensions ────────────────────────────────────────────────────
+
+ce:Completeness a dqv:Dimension ;
+    skos:prefLabel "Completeness" ;
+    skos:definition "Degree to which all required statistical fields (min/avg/max) are present in a 5-minute aggregated measurement. Score 1.0 = all three fields present; 0.67 = two; 0.33 = one." .
+
+ce:RangeValidity a dqv:Dimension ;
+    skos:prefLabel "Range Validity" ;
+    skos:definition "Whether the measurement value falls within the expected physical operating range for the asset type. Score 1.0 = valid; 0.0 = out-of-range anomaly." .
+
+ce:CrossSensorAgreement a dqv:Dimension ;
+    skos:prefLabel "Cross-Sensor Agreement" ;
+    skos:definition "Daily Pearson correlation coefficient between a physical IoT sensor (DEOPS) and its paired virtual sensor (Solcast satellite API). Quantifies physical-virtual sensor fusion reliability. This dimension is novel: no existing energy KG applies cross-domain sensor agreement as a DQV quality dimension." .
+
+# ── Quality Metrics ───────────────────────────────────────────────────────
+
+ce:CompletenessScore a dqv:Metric ;
+    skos:prefLabel "Completeness Score" ;
+    skos:definition "Ratio of present statistical fields (min/avg/max) to total expected [0.0–1.0]." ;
+    dqv:inDimension ce:Completeness ;
+    qudt:unit unit:UNITLESS .
+
+ce:RangeValidityScore a dqv:Metric ;
+    skos:prefLabel "Range Validity Score" ;
+    skos:definition "Binary: 1.0 if average value within expected physical range, 0.0 if anomalous." ;
+    dqv:inDimension ce:RangeValidity ;
+    qudt:unit unit:UNITLESS .
+
+ce:CrossSensorAgreementScore a dqv:Metric ;
+    skos:prefLabel "Cross-Sensor Agreement Score" ;
+    skos:definition "Pearson r between daily DEOPS physical readings and Solcast satellite readings for paired variables (WT↔wind speed, PV↔irradiance). Range [-1, 1]; values >0.7 indicate reliable fusion." ;
+    dqv:inDimension ce:CrossSensorAgreement ;
+    qudt:unit unit:UNITLESS .
+
+# ── Quality Annotation Class ──────────────────────────────────────────────
+
+ce:MeasurementQuality a owl:Class ;
+    rdfs:subClassOf dqv:QualityAnnotation ;
+    rdfs:label   "Measurement Quality Annotation" ;
+    rdfs:comment "A DQV quality annotation attached to an individual GeoIoT Measurement. Captures completeness and range validity scores at the finest temporal granularity (5-minute intervals)." .
+
+ce:CrossSensorValidation a owl:Class ;
+    rdfs:subClassOf dqv:QualityAnnotation ;
+    rdfs:label   "Cross-Sensor Validation" ;
+    rdfs:comment "A daily DQV quality annotation on a Series capturing the Pearson correlation between the physical IoT sensor (DEOPS) and the virtual satellite sensor (Solcast) for the same physical phenomenon." .
+
+# ── Quality Annotation Properties ────────────────────────────────────────
+
+ce:completenessScore a owl:DatatypeProperty ;
+    rdfs:subPropertyOf dqv:value ;
+    rdfs:domain ce:MeasurementQuality ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "completeness score [0–1]" .
+
+ce:rangeValidityScore a owl:DatatypeProperty ;
+    rdfs:subPropertyOf dqv:value ;
+    rdfs:domain ce:MeasurementQuality ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "range validity score (0 or 1)" .
+
+ce:pearsonR a owl:DatatypeProperty ;
+    rdfs:subPropertyOf dqv:value ;
+    rdfs:domain ce:CrossSensorValidation ;
+    rdfs:range  xsd:double ;
+    rdfs:label  "Pearson r (cross-sensor agreement)" .
+
+ce:physicalSeries a owl:ObjectProperty ;
+    rdfs:domain ce:CrossSensorValidation ;
+    rdfs:range  geoiot:Series ;
+    rdfs:label  "physical sensor series (DEOPS)" .
+
+ce:virtualSeries a owl:ObjectProperty ;
+    rdfs:domain ce:CrossSensorValidation ;
+    rdfs:range  geoiot:Series ;
+    rdfs:label  "virtual sensor series (Solcast)" .
+
+ce:qualityWindow a owl:DatatypeProperty ;
+    rdfs:domain ce:CrossSensorValidation ;
+    rdfs:range  xsd:date ;
+    rdfs:label  "date window for cross-sensor quality assessment" .
+
+# ════════════════════════════════════════════════════════════════════════════
+# W3C PROV-O — Provenance Ontology Alignment
+# Full derivation chain: raw sensor → series → derived KPI → decision.
+# Enables traceable, reproducible smart city KPIs.
+# ════════════════════════════════════════════════════════════════════════════
+
+# ── Provenance Activity Classes ───────────────────────────────────────────
+
+ce:IngestionActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label   "Data Ingestion Activity" ;
+    rdfs:comment "The act of reading raw sensor data from a source system (DEOPS or Solcast) and converting it to RDF measurements." .
+
+ce:AggregationActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label   "Daily Aggregation Activity" ;
+    rdfs:comment "The computation of daily smart city KPIs (Renewable Fraction, Self-Sufficiency Ratio, Energy Balance, Capacity Factor) from the series of 5-minute measurements." .
+
+ce:CrossSensorActivity a owl:Class ;
+    rdfs:subClassOf prov:Activity ;
+    rdfs:label   "Cross-Sensor Validation Activity" ;
+    rdfs:comment "The statistical comparison (Pearson r) of physically co-located sensors from different source systems (DEOPS vs Solcast) to assess data fusion reliability." .
+
+# ── Static Provenance Agents ──────────────────────────────────────────────
+
+ce:DEOPSSystem a prov:Agent ;
+    rdfs:label "DEOPS Energy Management System" ;
+    rdfs:comment "Physical IoT data source: campus-deployed power meters and battery monitors." .
+
+ce:SolcastAPI a prov:Agent ;
+    rdfs:label "Solcast Weather API" ;
+    rdfs:comment "Virtual data source: satellite-derived solar irradiance and meteorological data." .
+
+ce:KGPipeline a prov:Agent ;
+    rdfs:label "GeoIoT KG Construction Pipeline" ;
+    rdfs:comment "The build_kg.py software agent that transforms raw CSV data into RDF following the GeoIoT ontology." .
+
+# ── Static Ingestion Activities ───────────────────────────────────────────
+
+ce:DEOPSIngestion a ce:IngestionActivity ;
+    rdfs:label        "DEOPS Data Ingestion" ;
+    prov:wasAssociatedWith ce:DEOPSSystem, ce:KGPipeline .
+
+ce:SolcastIngestion a ce:IngestionActivity ;
+    rdfs:label        "Solcast Data Ingestion" ;
+    prov:wasAssociatedWith ce:SolcastAPI, ce:KGPipeline .

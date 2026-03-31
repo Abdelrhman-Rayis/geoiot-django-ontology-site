@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ term.label }}</title>
+  <link rel="stylesheet" href="/static/ontology/style.css" />
+</head>
+<body>
+  <main class="wrap narrow">
+    <p><a href="/ontology/">Back to ontology index</a></p>
+    <h1>{{ term.label }}</h1>
+
+    <div class="detail">
+      <p><strong>Type:</strong> {{ term.term_type }}</p>
+      <p><strong>Module:</strong> {{ term.module }}</p>
+      <p><strong>Canonical URI:</strong> <a href="{{ term.uri }}">{{ term.uri }}</a></p>
+      <p><strong>Description:</strong> {{ term.comment|default:"No description available." }}</p>
+    </div>
+  </main>
+</body>
+</html>
